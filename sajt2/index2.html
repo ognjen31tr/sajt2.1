@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Današnji datum — Kalendar i kalkulator dana</title>
+  <style>
+    :root {
+      --paper: #faf7f2;
+      --ink: #1c1917;
+      --sub: #78716c;
+      --line: #e7e5e4;
+      --accent: #b45309;
+      --accent-bg: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.25rem;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      border-top: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 2rem 0;
+    }
+
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sub);
+      margin-bottom: 1.5rem;
+    }
+
+    .main-date {
+      font-size: clamp(2.1rem, 6vw, 3.3rem);
+      line-height: 1.08;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 1rem;
+      color: var(--sub);
+      margin-bottom: 2rem;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-title {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sub);
+      margin-bottom: 0.9rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.3rem;
+      text-align: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.84rem;
+    }
+
+    .cal-dow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sub);
+      padding-bottom: 0.35rem;
+    }
+
+    .cal-day {
+      padding: 0.45rem 0;
+      border-radius: 6px;
+    }
+
+    .cal-day.empty {
+      visibility: hidden;
+    }
+
+    .cal-day.today {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .calc-box {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--sub);
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .result-box {
+      background: var(--accent-bg);
+      border-left: 3px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 4px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 600px) {
+      .grid-two {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="sheet">
+    <div class="header-meta">
+      <span id="meta-left">Izdanje za danas</span>
+      <span id="meta-right">22. 12. 2026.</span>
+    </div>
+
+    <h1 class="main-date" id="pun-datum">Utorak, 22. decembar 2026.</h1>
+    <p class="subtitle" id="podnaslov">Trenutni datum u tvom pregledaču</p>
+
+    <div class="grid-two">
+      <section>
+        <h2 class="section-title" id="mesec-naslov">Kalendar meseca</h2>
+        <div class="calendar-grid" id="kalendar"></div>
+      </section>
+
+      <section class="calc-box">
+        <h2 class="section-title">Razlika u danima</h2>
+        <label for="ciljni-datum">Izaberi bilo koji datum:</label>
+        <input type="date" id="ciljni-datum" value="2026-12-31" />
+        <div class="result-box" id="rezultat-razlike"></div>
+      </section>
+    </div>
+  </article>
+
+  <script>
+    const danas = new Date();
+    const datumSamo = new Date(danas.getFullYear(), danas.getMonth(), danas.getDate());
+
+    const fmtPun = new Intl.DateTimeFormat("sr-RS", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(danas);
+
+    const fmtKratak = new Intl.DateTimeFormat("sr-RS", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    }).format(danas);
+
+    const fmtMesec = new Intl.DateTimeFormat("sr-RS", {
+      month: "long",
+      year: "numeric"
+    }).format(danas);
+
+    document.getElementById("pun-datum").textContent =
+      fmtPun.charAt(0).toUpperCase() + fmtPun.slice(1);
+    document.getElementById("meta-right").textContent = fmtKratak;
+    document.getElementById("mesec-naslov").textContent =
+      fmtMesec.charAt(0).toUpperCase() + fmtMesec.slice(1);
+
+    function napraviKalendar() {
+      const grid = document.getElementById("kalendar");
+      const daniUNedelji = ["Pon", "Uto", "Sre", "Čet", "Pet", "Sub", "Ned"];
+
+      daniUNedelji.forEach((d) => {
+        const el = document.createElement("div");
+        el.className = "cal-dow";
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const godina = danas.getFullYear();
+      const mesec = danas.getMonth();
+      const prviDan = new Date(godina, mesec, 1);
+      const offsetPon = (prviDan.getDay() + 6) % 7;
+      const brojDana = new Date(godina, mesec + 1, 0).getDate();
+
+      for (let i = 0; i < offsetPon; i++) {
+        const prazno = document.createElement("div");
+        prazno.className = "cal-day empty";
+        grid.appendChild(prazno);
+      }
+
+      for (let dan = 1; dan <= brojDana; dan++) {
+        const el = document.createElement("div");
+        el.className = "cal-day";
+        if (dan === danas.getDate()) {
+          el.classList.add("today");
+        }
+        el.textContent = dan;
+        grid.appendChild(el);
+      }
+    }
+
+    function izracunajRazliku() {
+      const input = document.getElementById("ciljni-datum").value;
+      const out = document.getElementById("rezultat-razlike");
+      if (!input) {
+        out.textContent = "Izaberi datum da vidiš razliku u danima.";
+        return;
+      }
+
+      const [y, m, d] = input.split("-").map(Number);
+      const izabrani = new Date(y, m - 1, d);
+      const razlikaDana = Math.round((izabrani - datumSamo) / (1000 * 60 * 60 * 24));
+
+      if (razlikaDana === 0) {
+        out.textContent = "To je upravo današnji datum.";
+      } else if (razlikaDana > 0) {
+        out.textContent = `Od danas do izabranog datuma ima još ${razlikaDana} ${
+          razlikaDana === 1 ? "dan" : "dana"
+        }.`;
+      } else {
+        const proteklo = Math.abs(razlikaDana);
+        out.textContent = `Izabrani datum bio je pre ${proteklo} ${
+          proteklo === 1 ? "dan" : "dana"
+        }.`;
+      }
+    }
+
+    napraviKalendar();
+    izracunajRazliku();
+    document.getElementById("ciljni-datum").addEventListener("change", izracunajRazliku);
+  </script>
+</body>
+</html>
